@@ -34,8 +34,8 @@ jobs:
           BACKUP_FILE="backup_$TIMESTAMP.sql"
           
           echo "Connecting to database and generating backup..."
-          # We use --all-databases to grab everything on the server
-          mysqldump -h ${{ secrets.DB_HOST }} -u admin -p"${{ secrets.DB_PASSWORD }}" --all-databases > $BACKUP_FILE
+          # Added flags to bypass RDS system table locking restrictions
+          mysqldump -h ${{ secrets.DB_HOST }} -u admin -p"${{ secrets.DB_PASSWORD }}" --all-databases --single-transaction --set-gtid-purged=OFF > $BACKUP_FILE
           
           # Save the filename to the environment so the next step can use it
           echo "BACKUP_NAME=$BACKUP_FILE" >> $GITHUB_ENV
